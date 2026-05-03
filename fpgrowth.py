@@ -72,6 +72,33 @@ def run_fpgrowth(transactions, min_support=MIN_SUPPORT, min_confidence=MIN_CONFI
     return rules_fp, elapsed
 
 
+def run_fpgrowth_with_sets(transactions, min_support=MIN_SUPPORT, min_confidence=MIN_CONFIDENCE):
+    """
+    Обёртка над run_fpgrowth которая возвращает также число частых наборов.
+    Возвращает (rules_df, elapsed, n_freq_sets) или (None, None, 0).
+    """
+    try:
+        from mlxtend.preprocessing import TransactionEncoder
+        from mlxtend.frequent_patterns import fpgrowth, association_rules
+    except ImportError:
+        return None, None, 0
+
+    te     = TransactionEncoder()
+    te_ary = te.fit(transactions).transform(transactions)
+    df     = pd.DataFrame(te_ary, columns=te.columns_)
+
+    import time
+    t0      = time.time()
+    freq_fp = fpgrowth(df, min_support=min_support, use_colnames=True)
+    rules_fp = association_rules(
+        freq_fp, metric="confidence",
+        min_threshold=min_confidence,
+        num_itemsets=len(freq_fp),
+    )
+    elapsed = time.time() - t0
+    return rules_fp, elapsed, len(freq_fp)
+
+
 def fpgrowth_rules_to_dicts(rules_df):
     """
     Конвертирует DataFrame mlxtend в наш формат списка словарей.

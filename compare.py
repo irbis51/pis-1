@@ -34,7 +34,7 @@ from data_loader import (
 )
 from apriori   import apriori
 from eclat     import eclat
-from fpgrowth  import run_fpgrowth, fpgrowth_rules_to_dicts
+from fpgrowth  import run_fpgrowth, run_fpgrowth_with_sets, fpgrowth_rules_to_dicts
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -216,16 +216,16 @@ if __name__ == "__main__":
     print(f"\n{'─'*60}")
     print("[3/3] FP-GROWTH")
     tracemalloc.start()
-    rules_fp_df, t_fp = run_fpgrowth(transactions, MIN_SUPPORT, MIN_CONFIDENCE)
+    rules_fp_df, t_fp, n_freq_fp = run_fpgrowth_with_sets(transactions, MIN_SUPPORT, MIN_CONFIDENCE)
     _, peak_fp        = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     m_fp = peak_fp / 1024 / 1024
     if rules_fp_df is not None:
         rules_fp = fpgrowth_rules_to_dicts(rules_fp_df)
         stats['FP-growth'] = {'time': t_fp, 'mem': m_fp,
-                              'sets': 0, 'rules': len(rules_fp)}
+                              'sets': n_freq_fp, 'rules': len(rules_fp)}
         print(f"      Время: {t_fp:.2f}с | Память: {m_fp:.1f} МБ | "
-              f"Правил: {len(rules_fp)}")
+              f"Наборов: {n_freq_fp} | Правил: {len(rules_fp)}")
     else:
         rules_fp = []
         print("      FP-growth пропущен (установите mlxtend)")
